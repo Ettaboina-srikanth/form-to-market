@@ -24,10 +24,35 @@ The platform helps farmers list their crops, manage sales, and reach customers w
 
 ---
 
-## 📂 Project Structure
+ ## 📂 Project Structure
+```
 form-to-market/
 │── myapp/
 │── templates/
 │── static/
 │── manage.py
 │── db.sqlite3
+```
+## ⚙️ Installation & Setup
+
+### 1️⃣ Clone the repository
+```
+git clone https://github.com/Ettaboina-srikanth/form-to-market.git
+cd form-to-market
+```
+
+### 2️⃣ Create virtual environment
+```
+python -m venv myvenv
+.\myvenv\Scripts\activate
+```
+
+### 3️⃣ Install dependencies
+```
+pip install -r requirements.txt
+```
+
+### 4️⃣ Run the server
+```
+python manage.py runserver
+```
