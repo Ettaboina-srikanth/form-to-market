@@ -1,17 +1,18 @@
-# 🌾 Farm to Market – Web Application
+ # 🌾 Farm to Market – Web Application
 
 ## 📌 Overview
-Farm to Market is a full-stack web application designed to connect farmers directly with buyers, eliminating middlemen and ensuring fair pricing. The platform enables farmers to list their products and manage sales efficiently.
+Farm to Market is a full-stack web application that connects farmers directly with buyers.  
+The platform helps farmers list their crops, manage sales, and reach customers without middlemen, ensuring better pricing and transparency.
 
 ---
 
 ## 🚀 Features
 - 👤 User Authentication (Login & Signup)
-- 🌱 Farmers can list and manage crops
+- 🌱 Farmers can add, update, and manage crops
 - 🛒 Buyers can browse and purchase products
-- 📊 Dashboard for managing activities
-- 🔐 Secure system with role-based access
-- 🌐 Weather integration using API
+- 📊 Dashboard for user activities
+- 🔐 Role-based access system
+- 🌦️ Weather information integration using API
 
 ---
 
@@ -19,8 +20,14 @@ Farm to Market is a full-stack web application designed to connect farmers direc
 - **Backend:** Django (Python)
 - **Frontend:** HTML, CSS, JavaScript
 - **Database:** SQLite
-- **Tools:** Git, GitHub
+- **Version Control:** Git & GitHub
 
 ---
 
 ## 📂 Project Structure
+form-to-market/
+│── myapp/
+│── templates/
+│── static/
+│── manage.py
+│── db.sqlite3
