@@ -1,0 +1,98 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}{{ crop.name }} - Farm connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if crop.photo %}
+        <img src="{{ crop.photo.url }}" class="img-fluid rounded shadow" alt="{{ crop.name }}">
+        {% else %}
+        <div class="bg-secondary d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+            <i class="fas fa-image fa-5x text-white"></i>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6">
+        <h1>{{ crop.name }}</h1>
+        <p class="lead">
+            <span class="badge bg-info fs-6">{{ crop.get_type_display }}</span>
+        </p>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Price Information</h5>
+                <p class="fs-3 text-success mb-0">
+    <strong>₹{{ crop.price }}</strong> per {{ crop.unit }}
+</p>
+<p class="mb-1">
+    <strong>Available Quantity:</strong> 
+    {% if crop.quantity > 0 %}
+        <span class="badge bg-success fs-6">{{ crop.quantity }} {{ crop.unit }}</span>
+    {% else %}
+        <span class="badge bg-danger fs-6">OUT OF STOCK</span>
+    {% endif %}
+</p>
+                
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Description</h5>
+                <p class="card-text">{{ crop.description }}</p>
+            </div>
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Farmer Information</h5>
+                <p class="card-text">
+                    <strong>Name:</strong> {{ crop.farmer.username }}<br>
+                    {% if crop.farmer.phone %}
+                    <strong>Phone:</strong> {{ crop.farmer.phone }}<br>
+                    {% endif %}
+                    {% if crop.farmer.address %}
+                    <strong>Address:</strong> {{ crop.farmer.address }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    {% if user.role == 'buyer' %}
+<div class="d-grid gap-2">
+    {% if crop.quantity > 0 %}
+        <form method="post" action="{% url 'add_to_cart' crop.id %}" class="mb-2">
+            {% csrf_token %}
+            <div class="input-group mb-2">
+                <input type="number" name="quantity" value="1" min="0.01" step="0.01" max="{{ crop.quantity }}" class="form-control" required>
+                <span class="input-group-text">{{ crop.unit }}</span>
+            </div>
+            <button type="submit" class="btn btn-warning btn-lg w-100">
+                <i class="fas fa-cart-plus"></i> Add to Cart
+            </button>
+        </form>
+        
+        <a href="{% url 'checkout' crop.id %}" class="btn btn-success btn-lg">
+            <i class="fas fa-shopping-cart"></i> Buy Now
+        </a> 
+    {% else %}
+        <button class="btn btn-danger btn-lg" disabled>
+            <i class="fas fa-times-circle"></i> Out of Stock
+        </button>
+    {% endif %}
+        
+       
+            <a href="{% url 'chat' crop.id %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-comments"></i> Chat with Farmer
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'buyer_dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Crops
+    </a>
+</div>
+{% endblock %}

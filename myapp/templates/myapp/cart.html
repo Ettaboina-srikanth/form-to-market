@@ -1,0 +1,146 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Shopping Cart - Farm Connect{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Shopping Cart</h2>
+
+{% if cart_items %}
+<div class="row">
+    <div class="col-md-8">
+        {% for item in cart_items %}
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        {% if item.crop.photo %}
+                        <img src="{{ item.crop.photo.url }}" class="img-fluid rounded" alt="{{ item.crop.name }}">
+                        {% else %}
+                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                            <i class="fas fa-image text-white"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="mb-1">{{ item.crop.name }}</h5>
+                        <p class="mb-1 text-muted small">
+                            <span class="badge bg-info">{{ item.crop.get_type_display }}</span><br>
+                            Farmer: {{ item.crop.farmer.username }}
+                        </p>
+                        <p class="mb-0"><strong>₹{{ item.crop.price }}</strong> / {{ item.crop.unit }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <form method="post" action="{% url 'update_cart' item.id %}" class="d-flex align-items-center">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="0.01" step="0.01" max="{{ item.crop.quantity }}" class="form-control form-control-sm me-2" style="width: 80px;">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </form>
+                        <small class="text-muted">Max: {{ item.crop.quantity }} {{ item.crop.unit }}</small>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <h5 class="text-success mb-2">₹{{ item.total_price }}</h5>
+                        <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i> Remove
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow sticky-top" style="top: 20px;">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-receipt"></i> Cart Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Items:</span>
+                    <strong>{{ total_items }}</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <h5>Total Amount:</h5>
+                    <h5 class="text-success">₹{{ total_amount }}</h5>
+                </div>
+                
+                <hr>
+                
+                <!-- DELIVERY ADDRESS FORM (NEW) -->
+                <form method="post" action="{% url 'cart_checkout' %}" id="checkoutForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="delivery_address" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i> Delivery Address *
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="delivery_address" 
+                            name="delivery_address" 
+                            rows="3" 
+                            placeholder="Enter your complete delivery address..."
+                            required></textarea>
+                        <small class="form-text text-muted">Please provide your full address with pincode</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-credit-card"></i> Payment Method *
+                        </label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                            <label class="form-check-label" for="cod">
+                                <i class="fas fa-money-bill-wave text-success"></i> Cash on Delivery (COD)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                            <label class="form-check-label" for="upi">
+                                <i class="fas fa-mobile-alt text-primary"></i> UPI Payment
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-check-circle"></i> Proceed to Checkout
+                    </button>
+                </form>
+                
+                <a href="{% url 'buyer_dashboard' %}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="fas fa-arrow-left"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
+    <h3>Your cart is empty!</h3>
+    <p class="text-muted">Add some crops to your cart to continue shopping.</p>
+    <a href="{% url 'buyer_dashboard' %}" class="btn btn-success btn-lg">
+        <i class="fas fa-shopping-bag"></i> Browse Crops
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
+    const address = document.getElementById('delivery_address').value.trim();
+    
+    if (address.length < 10) {
+        e.preventDefault();
+        alert('Please enter a complete delivery address (at least 10 characters)');
+        document.getElementById('delivery_address').focus();
+        return false;
+    }
+});
+</script>
+{% endblock %}

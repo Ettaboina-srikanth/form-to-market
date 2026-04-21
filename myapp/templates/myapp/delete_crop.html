@@ -1,0 +1,44 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Delete Crop - Farm Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3><i class="fas fa-exclamation-triangle"></i> Delete Crop</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    <strong>Warning!</strong> This action cannot be undone.
+                </div>
+                
+                <p>Are you sure you want to delete the following crop?</p>
+                
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>{{ crop.name }}</h5>
+                        <p class="mb-1"><strong>Type:</strong> {{ crop.get_type_display }}</p>
+                        <p class="mb-1"><strong>Price:</strong> ₹{{ crop.price }} / {{ crop.unit }}</p>
+                        <p class="mb-0"><strong>Quantity:</strong> {{ crop.quantity }} {{ crop.unit }}</p>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete
+                        </button>
+                        <a href="{% url 'farmer_dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Checkout - {{ crop.name }} - Farm Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-shopping-cart"></i> Checkout</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="checkoutForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_quantity" class="form-label">Quantity ({{ crop.unit }})</label>
+                        {{ form.quantity }}
+                        <div class="mt-2">
+                            <span class="badge bg-success">Available Stock: {{ crop.quantity }} {{ crop.unit }}</span>
+                        </div>
+                        <small class="form-text text-muted">
+                            You can order between 0.01 and {{ crop.quantity }} {{ crop.unit }}
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_delivery_address" class="form-label">Delivery Address</label>
+                        {{ form.delivery_address }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                            <label class="form-check-label" for="cod">
+                                <i class="fas fa-money-bill-wave"></i> Cash on Delivery (COD)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                            <label class="form-check-label" for="upi">
+                                <i class="fas fa-mobile-alt"></i> UPI Payment
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-check"></i> Place Order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-receipt"></i> Order Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if crop.photo %}
+                <img src="{{ crop.photo.url }}" class="img-fluid rounded mb-3" alt="{{ crop.name }}">
+                {% endif %}
+                
+                <h5>{{ crop.name }}</h5>
+                <p class="mb-2">
+                    <span class="badge bg-info">{{ crop.get_type_display }}</span>
+                </p>
+                
+                <div class="alert alert-warning" id="stockAlert" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Out of Stock!</strong> 
+                    Maximum available: <span id="maxStock">{{ crop.quantity }}</span> {{ crop.unit }}
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Price per {{ crop.unit }}:</span>
+                    <strong>₹{{ crop.price }}</strong>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Quantity:</span>
+                    <strong id="displayQuantity">1 {{ crop.unit }}</strong>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Available Stock:</span>
+                    <strong class="text-success">{{ crop.quantity }} {{ crop.unit }}</strong>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between">
+                    <h5>Total Amount:</h5>
+                    <h5 class="text-success" id="totalAmount">₹{{ crop.price }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'crop_detail' crop.id %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const pricePerUnit = parseFloat('{{ crop.price }}');
+    const availableStock = parseFloat('{{ crop.quantity }}');
+    const quantityInput = document.getElementById('id_quantity');
+    const displayQuantity = document.getElementById('displayQuantity');
+    const totalAmount = document.getElementById('totalAmount');
+    const stockAlert = document.getElementById('stockAlert');
+    const unit = '{{ crop.unit }}';
+    const form = document.getElementById('checkoutForm');
+    
+    if (quantityInput) {
+        quantityInput.addEventListener('input', function() {
+            const quantity = parseFloat(this.value) || 0;
+            const total = (quantity * pricePerUnit).toFixed(2);
+            
+            // Update display
+            displayQuantity.textContent = quantity + ' ' + unit;
+            totalAmount.textContent = '₹' + total;
+            
+            // Check stock availability
+            if (quantity > availableStock) {
+                stockAlert.style.display = 'block';
+                quantityInput.classList.add('is-invalid');
+            } else {
+                stockAlert.style.display = 'none';
+                quantityInput.classList.remove('is-invalid');
+            }
+        });
+        
+        // Prevent form submission if quantity exceeds stock
+        form.addEventListener('submit', function(e) {
+            const quantity = parseFloat(quantityInput.value) || 0;
+            
+            if (quantity > availableStock) {
+                e.preventDefault();
+                alert('Out of Stock! Maximum available: ' + availableStock + ' ' + unit);
+                quantityInput.focus();
+                return false;
+            }
+            
+            if (quantity <= 0) {
+                e.preventDefault();
+                alert('Please enter a valid quantity greater than 0');
+                quantityInput.focus();
+                return false;
+            }
+        });
+        
+        // Set max attribute
+        quantityInput.setAttribute('max', availableStock);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Payment History - Farm connect{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-history"></i> Payment History</h2>
+    <div class="alert alert-success">
+        <h4 class="alert-heading">Total Amount Received</h4>
+        <p class="mb-0 fs-3"><strong>₹{{ total_received }}</strong></p>
+    </div>
+</div>
+
+{% if payments %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-success">
+            <tr>
+                <th>Date</th>
+                <th>Order ID</th>
+                <th>Crop</th>
+                <th>Buyer</th>
+                <th>Amount</th>
+                <th>Payment Method</th>
+                <th>Note</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.payment_date|date:"M d, Y H:i" }}</td>
+                <td>#{{ payment.order.id }}</td>
+                <td>{{ payment.order.crop.name }}</td>
+                <td>{{ payment.order.buyer.username }}</td>
+                <td><strong>₹{{ payment.amount }}</strong></td>
+                <td>
+                    <span class="badge bg-{% if payment.payment_method == 'upi' %}primary{% else %}info{% endif %}">
+                        {{ payment.payment_method|upper }}
+                    </span>
+                </td>
+                <td>{{ payment.transaction_note|default:"N/A" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle"></i> No payments received yet.
+</div>
+{% endif %}
+{% endblock %}

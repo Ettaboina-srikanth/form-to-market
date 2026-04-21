@@ -1,0 +1,133 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Track Order #{{ order.id }} - Farm Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-truck"></i> Track Order #{{ order.id }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>{{ order.crop.name }}</h5>
+                        <p class="mb-1"><strong>Quantity:</strong> {{ order.quantity }} {{ order.crop.unit }}</p>
+                        <p class="mb-1"><strong>Total:</strong> ₹{{ order.total_price }}</p>
+                        <p class="mb-0"><strong>Payment:</strong> {{ order.get_payment_method_display }}</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <p class="mb-1"><strong>Order Date:</strong> {{ order.created_at|date:"M d, Y" }}</p>
+                        {% if order.expected_delivery_date %}
+                        <p class="mb-1"><strong>Expected Delivery:</strong></p>
+                        <h5 class="text-success">{{ order.expected_delivery_date|date:"M d, Y" }}</h5>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-4">Delivery Status</h5>
+                
+                <div class="tracking-timeline">
+                    {% for stage in tracking_stages %}
+                    <div class="tracking-step {% if forloop.counter0 <= current_stage_index %}completed{% endif %} {% if stage.status == order.tracking_status %}active{% endif %}">
+                        <div class="tracking-icon">
+                            <i class="fas {{ stage.icon }}"></i>
+                        </div>
+                        <div class="tracking-content">
+                            <h6>{{ stage.label }}</h6>
+                            {% if stage.status == order.tracking_status %}
+                            <small class="text-success">Current Status</small>
+                            {% elif forloop.counter0 < current_stage_index %}
+                            <small class="text-muted">Completed</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if order.tracking_notes %}
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-info-circle"></i> Tracking Notes:</h6>
+                    <p class="mb-0">{{ order.tracking_notes }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="card bg-light mt-4">
+                    <div class="card-body">
+                        <h6><i class="fas fa-map-marker-alt"></i> Delivery Address:</h6>
+                        <p class="mb-0">{{ order.delivery_address }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'order_history' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tracking-timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.tracking-step {
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.tracking-step:not(:last-child):before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 30px;
+    width: 2px;
+    height: calc(100% - 20px);
+    background: #dee2e6;
+}
+
+.tracking-step.completed:not(:last-child):before {
+    background: #28a745;
+}
+
+.tracking-icon {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+}
+
+.tracking-step.completed .tracking-icon {
+    background: #28a745;
+}
+
+.tracking-step.active .tracking-icon {
+    background: #007bff;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
+    50% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+}
+
+.tracking-content h6 {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

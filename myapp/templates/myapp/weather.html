@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Weather</title>
+</head>
+
+<body>
+ 
+    {% if error %}
+      <h2>Error fetching weather for {{ city }}</h2>
+      <pre>{{ error }}</pre>
+    {% elif city_weather %}
+      <h2>Weather for {{ city_weather.city }}</h2>
+      <p>Temperature: {{ city_weather.temperature }} °C</p>
+      <p>Description: {{ city_weather.description }}</p>
+      <p>Pressure : {{city_weather.pressure}}</p>
+      <p>Humidity : {{city_weather.humidity}}</p>
+      {% if city_weather.icon %}
+        <img src="https://openweathermap.org/img/wn/{{ city_weather.icon }}@2x.png" alt="icon">
+      {% endif %}
+    {% else %}
+      <p>No data available.</p>
+    {% endif %}
+
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+
+{% extends 'myapp/base.html' %}
+
+{% block title %}UPI Payment - Farm connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h3><i class="fas fa-mobile-alt"></i> UPI Payment</h3>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Scan the QR code below to complete your payment
+                </div>
+                
+                <div class="mb-4">
+    {% if related_orders %}
+        <h5>Your Order Items:</h5>
+        <ul class="list-group mb-3">
+            {% for ord in related_orders %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{ ord.crop.name }} ({{ ord.quantity }} {{ ord.crop.unit }})</span>
+                <strong>₹{{ ord.total_price }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <h5>{{ crop.name }}</h5>
+        <p class="text-muted">{{ crop.get_type_display }}</p>
+    {% endif %}
+</div>
+                
+                {% if crop.upi_qr %}
+                <div class="mb-4">
+                    <img src="{{ crop.upi_qr.url }}" class="img-fluid rounded shadow" alt="UPI QR Code" style="max-width: 300px;">
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Farmer has not uploaded UPI QR code yet. Please contact the farmer or choose Cash on Delivery.
+                </div>
+                {% endif %}
+                
+                <div class="card bg-light mb-4">
+    <div class="card-body">
+        <h4 class="text-success">Total Amount to Pay</h4>
+        <h2 class="display-4 text-success">₹{% if total_payment %}{{ total_payment }}{% else %}{{ order.total_price }}{% endif %}</h2>
+                        <p class="text-muted mb-0">This amount cannot be edited</p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle"></i> 
+                    <strong>Important:</strong> After completing the payment, click the button below to confirm your order.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg w-100 mb-2">
+                        <i class="fas fa-check-circle"></i> I Have Completed the Payment
+                    </button>
+                </form>
+                
+                <a href="{% url 'checkout' crop.id %}" class="btn btn-secondary w-100">
+                    <i class="fas fa-arrow-left"></i> Back to Checkout
+                </a>
+            </div>
+        </div>
+        
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle"></i> Payment Instructions</h6>
+                <ol class="small mb-0">
+                    <li>Open any UPI app (Google Pay, PhonePe, Paytm, etc.)</li>
+                    <li>Scan the QR code displayed above</li>
+                    <li>Verify the amount: ₹{{ order.total_price }}</li>
+                    <li>Complete the payment</li>
+                    <li>Click "I Have Completed the Payment" button</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
